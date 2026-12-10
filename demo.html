@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricium · Demonstração da tela Catálogos</title>
+<meta name="description" content="Demonstração interativa da tela Catálogos do Pricium, com dados fictícios.">
+<link rel="icon" href="assets/pricium-logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f7f5; --fg:#0b1220; --card:#fff; --muted:#5b6b7c; --muted-bg:#f1f5f9; --border:#e2e8f0; --strong:#0b1220;
+    --primary:#12b886; --primary-strong:#0b6e4f; --primary-soft:rgba(18,184,134,.12);
+    --win:#15803d; --win-bg:#ecfdf3; --lose:#b91c1c; --lose-bg:#fef2f2; --warn:#92400e; --warn-bg:#fffbeb; --warn-bd:#fcd34d;
+    --info:#1d4ed8; --info-bg:#eff6ff;
+  }
+  html.dark{
+    --bg:#0e1a14; --fg:#eef3f0; --card:#131f19; --muted:#9db3a6; --muted-bg:#1b2a22; --border:#28392f; --strong:#dfe8e2;
+    --primary-soft:rgba(18,184,134,.18); --win:#4ade80; --win-bg:#12301f; --lose:#fca5a5; --lose-bg:#3a1717;
+    --warn:#fcd34d; --warn-bg:#2d2511; --warn-bd:#5c4a19; --info:#93c5fd; --info-bg:#172338;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--fg);font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased}
+  button,input{font-family:inherit;color:inherit}
+  .demo-bar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:var(--primary-strong);color:#e6fff5;font-size:12.5px;font-weight:600;padding:7px 14px;text-align:center}
+  .demo-bar button{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer}
+  main{display:flex;flex-direction:column;padding:16px;gap:16px;min-height:calc(100vh - 34px)}
+  .top{background:var(--card);border-radius:12px;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;border:1px solid var(--border)}
+  .top h1{font-size:20px;font-weight:700;margin:0}
+  .store{height:38px;border:1px solid var(--border);border-radius:8px;display:inline-flex;align-items:center;padding:0 12px;font-weight:700;font-size:13.5px;gap:8px}
+  .store i{width:8px;height:8px;border-radius:50%;background:var(--win)}
+  .counters{display:flex;gap:6px 22px;margin-left:auto;flex-wrap:wrap}
+  .cnt{display:flex;flex-direction:column;gap:1px;font-size:12.5px;color:var(--muted);background:none;border:0;padding:4px 6px;border-radius:8px;text-align:left;cursor:default}
+  .cnt b{font-size:16px;font-weight:700;color:var(--fg)}
+  button.cnt{cursor:pointer}
+  button.cnt:hover{background:var(--muted-bg)}
+  button.cnt[aria-pressed="true"]{background:var(--primary-soft);outline:1.5px solid var(--primary)}
+  .cnt span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;display:inline-block}
+  .dot.win{background:var(--info)} .dot.lose{background:var(--lose)} .dot.warn{background:#d97706}
+  .bodyb{flex:1;min-height:0;background:var(--card);border-radius:12px;padding:16px;display:flex;gap:16px;border:1px solid var(--border)}
+  .left{flex:1 1 330px;max-width:430px;display:flex;flex-direction:column;gap:10px;min-height:0}
+  .left label{font-size:12px;color:var(--muted)}
+  .left input{height:38px;border-radius:8px;border:1px solid var(--border);padding:0 12px;font-size:14px;background:var(--card)}
+  .left input:focus{outline:2px solid var(--primary);outline-offset:-1px}
+  .plist{overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:6px;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 230px)}
+  .pc{border:1px solid var(--border);border-radius:10px}
+  .pc.open{border:1.5px solid var(--strong)}
+  .pc>button{all:unset;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer;width:100%;box-sizing:border-box}
+  .pc>button:focus-visible{outline:2px solid var(--primary);border-radius:10px}
+  .ph{width:46px;height:46px;border-radius:7px;border:1px solid var(--border);background:var(--muted-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px}
+  .pn{font-size:14px;font-weight:600;line-height:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ps{font-size:12px;color:var(--muted);margin-top:3px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .ps .k{display:inline-flex;align-items:center;gap:4px;font-weight:700}
+  .arrow{margin-left:auto;color:var(--muted);font-size:11px;transition:.15s;padding-top:3px}
+  .pc.open .arrow{transform:rotate(90deg)}
+  .pbody{padding:4px 10px 10px 12px;display:flex;flex-direction:column;gap:8px}
+  .vh{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:8px}
+  .vh b{color:var(--fg);font-weight:600}
+  .vh i{flex:1;height:1px;background:var(--border)}
+  .cat{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:7px;cursor:pointer;border:0;background:none;width:100%;text-align:left}
+  .cat:hover{background:var(--muted-bg)}
+  .cat.on{background:var(--primary-soft)}
+  .cat .cn{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ci{font-size:12px;color:var(--muted)}
+  .right{flex:999 1 560px;border:1.5px solid var(--strong);border-radius:10px;overflow:auto;max-height:calc(100vh - 150px);min-width:0}
+  .sec{padding:0 20px 24px;border-bottom:1px solid var(--border)}
+  .sh{position:sticky;top:0;background:var(--card);padding:16px 0 12px;display:flex;flex-direction:column;gap:10px;z-index:2}
+  .sh-t{display:flex;align-items:center;gap:10px}
+  .sh .img{width:44px;height:44px;border-radius:7px;background:var(--muted-bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+  .sh h2{font-size:17px;font-weight:700;margin:0;flex:1;line-height:22px}
+  .sh .pos{font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
+  .stico{width:18px;height:18px;flex-shrink:0;display:block}
+  .panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;font-size:13px;line-height:1.35}
+  .wbox{border:2px solid var(--info);border-radius:8px;padding:7px 11px;display:flex;flex-direction:column;gap:3px;min-width:0}
+  .wbox.ext{border-color:var(--lose)}
+  .lbl{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .lbl svg{width:16px;height:16px}
+  .wbox .hl{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wprice{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+  .wprice strong{font-size:17px;font-weight:700;letter-spacing:-.01em}
+  .sub{font-size:12px;color:var(--muted)}
+  .boosts{display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center}
+  .bst{display:inline-flex;align-items:center;justify-content:center;height:22px;min-width:22px;padding:0 4px;border-radius:5px;border:1px solid var(--border);background:var(--muted-bg);font-size:11px;font-weight:800;color:var(--muted);cursor:help}
+  .bst svg{width:13px;height:13px}
+  [data-tip]{position:relative}
+  [data-tip]:hover::after,[data-tip]:focus::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);width:max-content;max-width:260px;background:var(--fg);color:var(--card);font-size:11.5px;font-weight:600;padding:6px 9px;border-radius:6px;white-space:pre-line;z-index:5;line-height:1.4;text-transform:none;letter-spacing:0;text-align:left}
+  .sim{border:1px solid var(--border);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:5px;min-width:0}
+  .sim.saved{border-style:dashed;border-color:var(--muted)}
+  .info{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1.5px solid var(--muted);font-size:9.5px;font-weight:800;color:var(--muted);cursor:help}
+  .simf{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .simf input{height:34px;width:120px;border:1px solid var(--border);border-radius:7px;padding:0 10px;font-size:14px;background:var(--card)}
+  .simf input:focus{outline:2px solid var(--primary);outline-offset:-1px}
+  .seg{display:inline-flex;height:34px;border:1px solid var(--border);border-radius:7px;overflow:hidden}
+  .seg button{border:0;background:var(--card);color:var(--muted);padding:0 10px;font-size:13px;cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--fg);color:var(--card);font-weight:700}
+  .btnp{height:34px;border:0;border-radius:7px;background:var(--primary-strong);color:#fff;font-weight:700;font-size:13px;padding:0 14px;cursor:pointer}
+  .btng{height:34px;border:0;background:none;color:var(--muted);font-weight:700;font-size:13px;padding:0 8px;cursor:pointer}
+  .err{font-size:12px;color:var(--lose);font-weight:600}
+  .simv{display:flex;align-items:baseline;gap:6px}
+  .simv strong{font-size:15px;font-weight:700}
+  .acts{display:flex;gap:12px}
+  .tabs{display:flex;gap:18px;border-bottom:1px solid var(--border)}
+  .tab{height:34px;font-size:14px;border:0;background:none;color:var(--muted);cursor:pointer;padding:0;border-bottom:3px solid transparent;display:inline-flex;align-items:center;gap:5px}
+  .tab.on{color:var(--fg);font-weight:700;border-bottom-color:var(--fg)}
+  .tab svg{width:14px;height:14px;color:var(--info)}
+  .lcs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+  .lc{border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+  .lc.winner{border:2px solid var(--info);padding:13px 15px}
+  .lc-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .lt{font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--muted-bg);border:1px solid var(--border)}
+  .mlb{font-size:14px;font-weight:600;border:0;background:none;padding:0;cursor:pointer}
+  .mlb:hover{text-decoration:underline}
+  .price{margin-left:auto;text-align:right}
+  .price s{display:block;font-size:14px;color:var(--muted)}
+  .price b{font-size:22px;font-weight:700}
+  .cost{font-size:13px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;margin-top:-4px}
+  .cost b{color:var(--fg);font-weight:700}
+  .note{border:1px solid var(--warn-bd);background:var(--warn-bg);border-radius:8px;padding:8px 12px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between}
+  .note div{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .note strong.t{color:var(--warn)}
+  .bgroups{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .bg h4{margin:0 0 6px;font-size:12px;font-weight:600}
+  .bg.adv h4{color:var(--info)} .bg.opp h4{color:var(--win)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+  .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--muted-bg);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:500}
+  .chip svg{width:14px;height:14px}
+  .prices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pbox{border:1px solid var(--border);border-radius:8px;padding:8px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .pbox .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .pbox .l{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pbox strong{font-size:16px;font-weight:700;white-space:nowrap}
+  .pbox .n{min-height:16px;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .det{border-top:1px solid var(--border);padding-top:8px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+  .det ul{margin:4px 0 0;padding-left:18px}
+  .linkbtn{border:0;background:none;color:var(--primary-strong);font-weight:700;font-size:12.5px;cursor:pointer;padding:2px 0;align-self:flex-start}
+  html.dark .linkbtn{color:var(--primary)}
+  .promos{border-top:1px solid var(--border);padding-top:10px}
+  .promos-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .promos-h h3{margin:0;font-size:13.5px;font-weight:800;display:flex;gap:8px;align-items:center}
+  .promos-h h3 span{font-size:12px;font-weight:600;color:var(--muted)}
+  .band{margin-top:10px}
+  .band-h{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .band-h i{flex:1;height:1px;background:var(--border)}
+  .pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+  .pcard{border:1px solid var(--border);border-radius:9px;padding:9px 11px;display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+  .pcard.cur{border-color:var(--win);box-shadow:inset 3px 0 0 var(--win)}
+  .pcard .top2{display:flex;gap:6px;align-items:center;justify-content:space-between}
+  .sel{font-size:10.5px;font-weight:800;letter-spacing:.04em;border-radius:5px;padding:2px 6px}
+  .sel.cur{background:var(--win);color:#fff} .sel.act{background:var(--win-bg);color:var(--win)} .sel.prog{background:var(--info-bg);color:var(--info)} .sel.disp{background:var(--muted-bg);color:var(--muted)}
+  .pcard .nm{font-weight:700;font-size:13px}
+  .pcard .ty{color:var(--muted)}
+  .pcard .pp{font-weight:800;font-size:15px}
+  .pcard .pp s{font-weight:500;font-size:12px;color:var(--muted);margin-left:6px}
+  .tags{display:flex;gap:5px;flex-wrap:wrap}
+  .tag{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;border:1px solid var(--border);color:var(--muted)}
+  .tag.reb{border-color:var(--win);color:var(--win)}
+  .warnline{color:var(--warn);font-weight:600}
+  .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 30px;color:var(--muted);gap:6px}
+  .empty b{color:var(--fg);font-size:15px}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--fg);color:var(--card);padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;opacity:0;transition:.2s;z-index:30;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (max-width:980px){
+    .bodyb{flex-direction:column}
+    .left{max-width:none}
+    .plist{max-height:320px}
+    .right{max-height:none}
+    .panel,.prices,.bgroups{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="demo-bar">Demonstração com dados fictícios: nenhum dado real do Mercado Livre é usado nesta página.
+  <button type="button" id="dark">Tema escuro</button>
+</div>
+<main>
+  <div class="top" id="top"></div>
+  <div class="bodyb">
+    <div class="left">
+      <label for="q">Buscar produto</label>
+      <input id="q" type="search" placeholder="Nome, SKU do ERP, MLB ou marca" autocomplete="off">
+      <div class="plist" id="plist" role="list"></div>
+    </div>
+    <div class="right" id="right" tabindex="-1"></div>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// Todos os dados desta página são fictícios.
+const ICON = {
+  full:'<svg viewBox="0 0 24 24" fill="#15803d"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  frete:'<svg viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3zM14 9h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>',
+  juros:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/></svg>',
+  coleta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>',
+  dia:'<svg viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+};
+const BOOST_LABEL = { full:'Full', frete:'Frete grátis', juros:'Parcelamento sem juros', coleta:'Envio por coleta', dia:'Envio no mesmo dia' };
+const CROWN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12.5h12M2.5 11 1.8 4.5l3.7 2.8L8 2.8l2.5 4.5 3.7-2.8-.7 6.5z"/></svg>';
+const STATUS = { win:{l:'Ganhando',c:'win'}, lose:{l:'Perdendo',c:'lose'}, out:{l:'Não compete',c:'warn'} };
+const STATUS_ICON = {
+  win:'<svg class="stico" viewBox="0 0 16 16" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12.5h12M2.5 11 1.8 4.5l3.7 2.8L8 2.8l2.5 4.5 3.7-2.8-.7 6.5z"/></svg>',
+  lose:'<svg class="stico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#b91c1c"/></svg>',
+  out:'<svg class="stico" viewBox="0 0 16 16"><path d="M8 1.8 15 14H1z" fill="#d97706"/></svg>',
+};
+const brl = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pct = v => v.toLocaleString('pt-BR',{maximumFractionDigits:2})+'%';
+const r2 = v => Math.round(v*100)/100;
+
+// winner.kind: 'thisStore' (sua loja ganha) ou 'external' (vendedor de fora).
+// Em cada anúncio: ptw = preço para ganhar o catálogo (vem do Mercado Livre).
+const PRODUCTS = [
+  { id:'p1', icon:'🍲', name:'Panela de Pressão Elétrica 6 L Inox Digital', sku:'PNL-600', brand:'Vitalle',
+    variants:[{label:'127V',sku:'PNL-600-127',stock:148},{label:'220V',sku:'PNL-600-220',stock:96}],
+    catalogs:[
+      { v:0, id:'MLB28430112', name:'Panela de Pressão Elétrica Vitalle 6 L Inox Digital 127V', status:'win',
+        winner:{kind:'thisStore',price:389.90,type:'Premium',boosts:['full','frete','juros']},
+        sim:{price:394.00,type:'Premium'},
+        listings:[
+          {type:'Premium',mlb:'MLB4102233871',price:389.90,old:429.90,winner:true,ptw:389.90,
+           adv:['full','frete','juros'],opp:[],reasons:[],position:'1º de 9 no preço',age:'há 4 min',
+           fee:{pct:16.5,fixed:0},ship:{s:'read',cost:24.45},
+           promos:[
+             {st:'cur',name:'Ofertas de Dezembro',type:'Campanha do vendedor',price:389.90,old:429.90,dates:'01/12 a 31/12',tags:[]},
+             {st:'act',name:'Desconto co-participado',type:'Promoção automatizada',price:392.00,old:429.90,dates:'até 15/12',tags:['rebate']},
+             {st:'prog',name:'Semana da Cozinha',type:'Campanha tradicional',price:379.00,old:429.90,dates:'começa 18/12, termina 24/12',tags:[]},
+             {st:'disp',name:'Oferta do dia',type:'Oferta do dia',price:369.90,old:429.90,dates:'horário definido pelo Mercado Livre depois da ativação',tags:['rebate']},
+             {st:'disp',name:'Relâmpago de fim de ano',type:'Oferta relâmpago',price:359.90,old:429.90,dates:'20/12, das 10h às 16h',tags:[]},
+           ]},
+          {type:'Clássico',mlb:'MLB4102233990',price:399.90,winner:false,ptw:388.50,
+           adv:['frete'],opp:['full','juros'],reasons:['Outro anúncio tem um preço melhor','Sem parcelamento sem juros'],position:'3º de 9 no preço',age:'há 4 min',
+           fee:{pct:11.5,fixed:0},ship:{s:'read',cost:24.45},
+           promos:[{st:'disp',name:'Ofertas de Dezembro',type:'Campanha do vendedor',price:384.90,old:399.90,dates:'01/12 a 31/12',tags:['vinculado']}]},
+        ] },
+      { v:1, id:'MLB28430113', name:'Panela de Pressão Elétrica Vitalle 6 L Inox Digital 220V', status:'lose',
+        winner:{kind:'external',seller:'MUNDODACOZINHA · SP',price:372.00,type:'Premium',boosts:['full','frete','juros','dia']},
+        sim:{price:372.00,type:'Premium'},
+        listings:[
+          {type:'Premium',mlb:'MLB4102234512',price:389.90,winner:false,ptw:369.90,
+           adv:['frete','juros'],opp:['full','dia'],reasons:['Outro anúncio tem um preço melhor','O vencedor entrega no mesmo dia'],position:'3º de 7 no preço',age:'há 6 min',
+           fee:{pct:16.5,fixed:0},ship:{s:'read',cost:24.45},
+           promos:[
+             {st:'act',name:'Desconto co-participado',type:'Promoção automatizada',price:384.00,old:389.90,dates:'até 15/12',tags:['rebate']},
+             {st:'disp',name:'Ofertas de Dezembro',type:'Campanha do vendedor',price:369.90,old:389.90,dates:'01/12 a 31/12',tags:[]},
+           ]},
+        ] },
+    ] },
+  { id:'p2', icon:'🎒', name:'Mochila Cargueira Trekking 45 L Impermeável', sku:'MCH-045', brand:'Nordika',
+    variants:[{label:'Grafite',sku:'MCH-045-GR',stock:62},{label:'Verde musgo',sku:'MCH-045-VM',stock:14}],
+    catalogs:[
+      { v:0, id:'MLB30177204', name:'Mochila Cargueira Nordika Trekking 45 L Impermeável Grafite', status:'out',
+        winner:{kind:'external',seller:'TRILHASULESPORTES · RS',price:259.90,type:'Clássico',boosts:['frete','juros','x']},
+        sim:null,
+        listings:[
+          {type:'Clássico',mlb:'MLB4255018830',price:249.90,winner:false,ptw:null,
+           problem:{m:'O anúncio não oferece frete grátis',f:'Ative o frete grátis no anúncio.'},
+           adv:[],opp:['frete','juros'],reasons:['Sem frete grátis'],position:'1º de 5 no preço',age:'há 12 min',
+           fee:{pct:12.75,fixed:0},ship:{s:'none'},promos:[]},
+        ] },
+    ] },
+  { id:'p3', icon:'☕', name:'Cafeteira Expresso 20 Bar com Vaporizador', sku:'CAF-020', brand:'Ferrato',
+    variants:[{label:null,sku:'CAF-020',stock:37}],
+    catalogs:[
+      { v:0, id:'MLB25913380', name:'Cafeteira Expresso Ferrato 20 Bar com Vaporizador 1,5 L', status:'win',
+        winner:{kind:'thisStore',price:649.00,type:'Premium',boosts:['full','frete','juros']},
+        sim:{price:629.90,type:'Clássico'},
+        listings:[
+          {type:'Premium',mlb:'MLB3998710245',price:649.00,old:699.00,winner:true,ptw:649.00,
+           adv:['full','frete','juros'],opp:[],reasons:[],position:'1º de 12 no preço',age:'há 2 min',
+           fee:{pct:16,fixed:0},ship:{s:'read',cost:31.90},
+           promos:[
+             {st:'cur',name:'Desconto próprio',type:'Preço com desconto',price:649.00,old:699.00,dates:'até 31/12',tags:[]},
+             {st:'disp',name:'Campanha Café em Casa',type:'Campanha tradicional',price:629.00,old:699.00,dates:'termina hoje às 23h59',tags:['rebate']},
+           ]},
+        ] },
+    ] },
+  { id:'p4', icon:'🔪', name:'Kit Facas de Churrasco Inox 5 Peças com Estojo', sku:'FCA-005', brand:'Bruma',
+    variants:[{label:null,sku:'FCA-005',stock:210}],
+    catalogs:[
+      { v:0, id:'MLB27766019', name:'Kit Facas de Churrasco Bruma Inox 5 Peças com Estojo', status:'lose',
+        winner:{kind:'external',seller:'CHURRASCOECIA · PR',price:74.90,type:'Clássico',boosts:['frete']},
+        sim:null,
+        listings:[
+          {type:'Clássico',mlb:'MLB4310299105',price:76.90,winner:false,ptw:74.89,
+           adv:['frete'],opp:[],reasons:['Outro anúncio tem um preço melhor'],position:'2º de 5 no preço',age:'há 9 min',
+           fee:{pct:11.5,fixed:6.25},ship:{s:'notRead'},promos:null},
+        ] },
+    ] },
+  { id:'p5', icon:'🧺', name:'Cesto Organizador Bambu com Tampa 40 L', sku:'CST-040', brand:'Lar Natural',
+    variants:[{label:null,sku:'CST-040',stock:58}], catalogs:[] },
+];
+
+const S = { open:'p1', pick:null, filter:null, q:'', tabs:{}, promoOpen:{}, det:{}, sim:{}, simEdit:{}, simType:{}, simErr:{} };
+PRODUCTS.forEach(p=>p.catalogs.forEach(c=>{ S.sim[c.id]=c.sim; }));
+const SIM_TIP='A lista de ofertas não está disponível. Informe o concorrente mais barato para calcular o preço para ganhar dele.';
+const $ = id => document.getElementById(id);
+let tt; function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),2600); }
+const allCats = () => PRODUCTS.flatMap(p=>p.catalogs);
+const visibleCats = p => p.catalogs.filter(c=>!S.filter||c.status===S.filter);
+const boostIcons = list => list.map(b=> b==='x'
+  ? `<span class="bst" tabindex="0" data-tip="Vantagens não reconhecidas (como o Mercado Livre mandou):\nloyalty_discount: active" aria-label="Outras vantagens">…</span>`
+  : `<span class="bst" tabindex="0" data-tip="${BOOST_LABEL[b]}" aria-label="${BOOST_LABEL[b]}">${ICON[b]}</span>`).join('');
+
+// Preço para ganhar do concorrente: preço do concorrente menos 1 centavo, ajustado pelo tipo de anúncio (aproximação da regra do app).
+function competitorPrice(sim, ourType){
+  if(!sim) return {v:null, note:'Informe o concorrente mais barato para calcular'};
+  let v=sim.price, note='Mesmo tipo de anúncio, sem ajuste';
+  if(sim.type==='Clássico' && ourType==='Premium'){ v=sim.price*1.045; note='+4,5%: concorrente Clássico, seu Premium'; }
+  else if(sim.type==='Premium' && ourType==='Clássico'){ v=sim.price*0.955; note='-4,5%: concorrente Premium, seu Clássico'; }
+  return {v:r2(v-0.01), note:note+' · valor informado'};
+}
+
+function renderTop(){
+  const cats=allCats(), n=s=>cats.filter(c=>c.status===s).length;
+  const ads=cats.reduce((a,c)=>a+c.listings.length,0);
+  const btn=s=>`<button type="button" class="cnt" aria-pressed="${S.filter===s}" onclick="setFilter('${s}')" title="Clique para filtrar; de novo para tirar o filtro"><span><i class="dot ${STATUS[s].c}"></i>${STATUS[s].l}</span><b>${n(s)}</b></button>`;
+  $('top').innerHTML=`<h1>Catálogos</h1><span class="store"><i></i>Mercado Livre · LOJA_DEMO</span>
+    <div class="counters"><div class="cnt">Produtos<b>${PRODUCTS.length}</b></div><div class="cnt">Catálogos<b>${cats.length}</b></div>${btn('win')}${btn('lose')}${btn('out')}<div class="cnt">Anúncios<b>${ads}</b></div></div>`;
+}
+
+function renderList(){
+  const q=S.q.trim().toLowerCase();
+  const list=PRODUCTS.filter(p=>(!q||[p.name,p.sku,p.brand,...p.catalogs.map(c=>c.id),...p.catalogs.flatMap(c=>c.listings.map(l=>l.mlb))].join(' ').toLowerCase().includes(q)) && (!S.filter||p.catalogs.some(c=>c.status===S.filter)));
+  $('plist').innerHTML=list.map(p=>{
+    const open=S.open===p.id;
+    const counts=['win','lose','out'].map(s=>{const k=p.catalogs.filter(c=>c.status===s).length;return k?`<span class="k" title="${STATUS[s].l}"><i class="dot ${STATUS[s].c}"></i>${k}</span>`:''}).join('');
+    let body='';
+    if(open){
+      body=`<div class="pbody">${p.variants.map((v,vi)=>{
+        const cs=visibleCats(p).filter(c=>c.v===vi);
+        return `<div class="vh"><span><b>${v.label??'Sem variação'}</b> · ${v.sku} · ${v.stock} un</span><i></i></div>`+
+          (cs.length?cs.map(c=>`<button type="button" class="cat ${S.pick===c.id?'on':''}" onclick="pick('${c.id}')"><i class="dot ${STATUS[c.status].c}" title="${STATUS[c.status].l}"></i><span style="min-width:0"><span class="cn" style="display:block">${c.name}</span><span class="ci">${c.id}</span></span></button>`).join('')
+          :`<div class="ci" style="padding:2px 6px;font-style:italic">Sem anúncio de catálogo nesta conta.</div>`);
+      }).join('')}</div>`;
+    }
+    return `<div class="pc ${open?'open':''}" role="listitem"><button type="button" aria-expanded="${open}" onclick="toggle('${p.id}')"><span class="ph" aria-hidden="true">${p.icon}</span><span style="min-width:0;flex:1"><span class="pn">${p.name}</span><span class="ps">${p.sku} · ${p.brand} ${counts||'<span>sem catálogo</span>'}</span></span><span class="arrow" aria-hidden="true">▶</span></button>${body}</div>`;
+  }).join('') || `<p class="ci" style="font-size:13px">Nenhum produto encontrado.</p>`;
+}
+
+function winnerBox(w){
+  const ext=w.kind==='external';
+  const head=ext?w.seller:'Esta loja é a vencedora';
+  return `<div class="wbox ${ext?'ext':''}"><span class="lbl"><span style="color:${ext?'var(--lose)':'var(--info)'};display:inline-flex">${CROWN}</span>Vencedor</span>
+    <span class="hl" title="${head}">${head}</span>
+    <span class="wprice"><strong>${brl(w.price)}</strong><span class="sub" tabindex="0" data-tip="Tipo do anúncio vencedor como o Mercado Livre informou" style="cursor:help">${w.type}</span></span>
+    <span class="boosts">${boostIcons(w.boosts)}</span></div>`;
+}
+
+function simBox(c){
+  const v=S.sim[c.id], editing=S.simEdit[c.id]||!v;
+  if(editing){
+    const ty=S.simType[c.id]||(v?v.type:'Premium');
+    return `<div class="sim"><span class="lbl">Concorrente simulado</span><form class="simf" onsubmit="simUse(event,'${c.id}')">
+      <input id="sim-${c.id}" inputmode="decimal" placeholder="R$ 0,00" aria-label="Preço do concorrente" value="${v?v.price.toLocaleString('pt-BR',{minimumFractionDigits:2}):''}">
+      <span class="seg" role="group" aria-label="Tipo do anúncio do concorrente">${['Clássico','Premium'].map(t=>`<button type="button" aria-pressed="${t===ty}" onclick="S.simType['${c.id}']='${t}';keepInput('${c.id}')">${t}</button>`).join('')}</span>
+      <button class="btnp" type="submit">Usar</button>${v?`<button class="btng" type="button" onclick="S.simEdit['${c.id}']=false;renderRight()">Cancelar</button>`:''}
+    </form>${S.simErr[c.id]?`<span class="err" role="alert">${S.simErr[c.id]}</span>`:''}<span class="sub">ⓘ ${SIM_TIP}</span></div>`;
+  }
+  const ours=S.tabs[c.id]||c.listings[0].type;
+  const off=competitorPrice(v, ours);
+  return `<div class="sim saved"><span class="lbl">Concorrente simulado <span class="info" tabindex="0" data-tip="${SIM_TIP}" aria-label="${SIM_TIP}">i</span></span>
+    <span class="simv"><span aria-hidden="true">✎</span><strong>${brl(v.price)}</strong><span class="sub">${v.type}</span></span>
+    <span style="font-size:12px">Para ganhar do concorrente: <b>${brl(off.v)}</b></span>
+    <span class="sub">informado hoje · Vale para 1 conta · informado por: Você</span>
+    <span class="acts"><button type="button" class="linkbtn" onclick="S.simEdit['${c.id}']=true;S.simType['${c.id}']=null;renderRight()">Editar</button><button type="button" class="linkbtn" onclick="simDelete('${c.id}')">Apagar</button></span></div>`;
+}
+
+function costLine(l){
+  const fee=`Tarifa <b>${pct(l.fee.pct)}</b>${l.fee.fixed?` + <b>${brl(l.fee.fixed)}</b> fixo`:''}`;
+  const ship=l.ship.s==='read'?`Frete grátis <b>${brl(l.ship.cost)}</b>`: l.ship.s==='none'?'Sem frete grátis': l.ship.s==='notRead'?'<span class="warnline">frete ainda não lido</span>':'<span class="warnline">frete desconhecido</span>';
+  return `<div class="cost">${fee}<span aria-hidden="true">·</span>${ship}</div>`;
+}
+
+function disputeBody(c,l,key){
+  const group=(cls,title,ids)=>ids.length?`<div class="bg ${cls}"><h4>${title}</h4><ul class="chips">${ids.map(b=>`<li class="chip">${ICON[b]}${BOOST_LABEL[b]}</li>`).join('')}</ul></div>`:'<div></div>';
+  const comp=competitorPrice(S.sim[c.id], l.type);
+  const open=!!S.det[key];
+  return `${(l.adv.length||l.opp.length)?`<div class="bgroups">${group('adv','Vantagens',l.adv)}${group('opp','Oportunidades',l.opp)}</div>`:''}
+    <div class="prices">
+      <div class="pbox"><div class="r"><span class="l">Para ganhar o catálogo</span><strong tabindex="0" data-tip="price_to_win do Mercado Livre (para ganhar sozinho)" style="cursor:help">${l.ptw===null?'—':brl(l.ptw)}</strong></div><span class="n"></span></div>
+      <div class="pbox"><div class="r"><span class="l">Para ganhar do concorrente</span><strong>${comp.v===null?'—':brl(comp.v)}</strong></div><span class="n" title="${comp.note}">ⓘ ${comp.note}</span></div>
+    </div>
+    <div class="det"><button type="button" class="linkbtn" aria-expanded="${open}" onclick="S.det['${key}']=!S.det['${key}'];renderRight()">${open?'Ocultar detalhes ▴':'Ver detalhes ▾'}</button>
+      ${open?`${l.reasons.length?`<div><span class="sub" style="font-weight:600">Motivos</span><ul>${l.reasons.map(r=>`<li>${r}</li>`).join('')}</ul></div>`:''}<span>${l.position}</span><span class="sub">atualizado ${l.age}</span>`:''}</div>`;
+}
+
+function promoBlock(l,key){
+  const open=S.promoOpen[key]??true;
+  if(l.promos===null) return `<div class="promos"><div class="promos-h"><h3>Promoções</h3></div><p class="ci" style="margin:8px 0 0">Lendo as promoções…</p></div>`;
+  const lbl={cur:'ATUAL',act:'ATIVA',prog:'PROGRAMADA',disp:'DISPONÍVEL'};
+  const card=pr=>`<div class="pcard ${pr.st==='cur'?'cur':''}"><div class="top2"><span class="sel ${pr.st}">${lbl[pr.st]}</span><span class="ty">${pr.type}</span></div>
+    <span class="nm">${pr.name}</span><span class="pp">${brl(pr.price)}<s>${brl(pr.old)}</s></span><span class="ty">${pr.dates}</span>
+    ${pr.tags.length?`<span class="tags">${pr.tags.map(t=>`<span class="tag ${t==='rebate'?'reb':''}" title="${t==='rebate'?'O Mercado Livre paga parte do desconto':'Promoção do anúncio tradicional vinculado a este catálogo'}">${t}</span>`).join('')}</span>`:''}</div>`;
+  const a=l.promos.filter(p=>p.st!=='disp'), d=l.promos.filter(p=>p.st==='disp');
+  const body=!l.promos.length?`<p class="ci" style="margin:8px 0 0">Sem promoções para este anúncio.</p>`:
+    (a.length?`<div class="band"><div class="band-h">Ativas e programadas<i></i></div><div class="pcards">${a.map(card).join('')}</div></div>`:'')+
+    (d.length?`<div class="band"><div class="band-h">Disponíveis<i></i></div><div class="pcards">${d.map(card).join('')}</div></div>`:'');
+  return `<div class="promos"><div class="promos-h"><h3>Promoções <span>${l.promos.length}</span></h3>${l.promos.length?`<button type="button" class="linkbtn" aria-expanded="${open}" onclick="S.promoOpen['${key}']=!(S.promoOpen['${key}']??true);renderRight()">${open?'Minimizar':'Mostrar'}</button>`:''}</div>${open?body:''}</div>`;
+}
+
+function listingCard(c,l){
+  const key=c.id+l.mlb;
+  const noLink="toast('Na demonstração os links para o Mercado Livre ficam desativados.')";
+  return `<li class="lc ${l.winner?'winner':''}">
+    <div class="lc-h"><span class="lt">${l.type}</span><button type="button" class="mlb" onclick="${noLink}">${l.mlb} ↗</button>
+      <div class="price">${l.old?`<s>${brl(l.old)}</s>`:''}<b>${brl(l.price)}</b></div></div>
+    ${costLine(l)}
+    ${l.problem?`<div class="note" role="note"><div><span><strong class="t">▲ Por que não compete:</strong> ${l.problem.m}</span><span><strong>O que fazer:</strong> ${l.problem.f}</span></div><button type="button" class="linkbtn" onclick="${noLink}">Abrir no Mercado Livre ↗</button></div>`:''}
+    ${disputeBody(c,l,key)}
+    ${promoBlock(l,key)}
+  </li>`;
+}
+
+function renderRight(){
+  const p=PRODUCTS.find(x=>x.id===S.open);
+  if(!p){ $('right').innerHTML=`<div class="empty"><b>Escolha um produto na lista</b>Os catálogos dele aparecem aqui.</div>`; return; }
+  const cats=visibleCats(p);
+  if(!cats.length){ $('right').innerHTML=`<div class="empty"><b>Este produto não tem anúncio de catálogo nesta conta</b>Quando houver, a disputa de cada catálogo aparece aqui.</div>`; return; }
+  $('right').innerHTML=cats.map((c,i)=>{
+    const cur=S.tabs[c.id]||c.listings[0].type;
+    const ls=c.listings.filter(l=>l.type===cur);
+    const tabs=['Clássico','Premium'].map(t=>{
+      const n=c.listings.filter(l=>l.type===t), w=n.some(l=>l.winner);
+      return `<button type="button" role="tab" aria-selected="${t===cur}" class="tab ${t===cur?'on':''}" ${w?'title="O anúncio vencedor está nesta aba"':''} onclick="setTab('${c.id}','${t}')">${w?CROWN:''}${t} (${n.length})</button>`;
+    }).join('');
+    return `<section class="sec" id="sec-${c.id}" aria-label="${c.name}">
+      <div class="sh">
+        <div class="sh-t"><span class="img" aria-hidden="true">${p.icon}</span><span title="${STATUS[c.status].l}" aria-label="${STATUS[c.status].l}">${STATUS_ICON[c.status]}</span><h2>${c.name}</h2><span class="pos">${i+1} de ${cats.length}</span></div>
+        <div class="panel">${winnerBox(c.winner)}${simBox(c)}</div>
+        <div class="tabs" role="tablist">${tabs}</div>
+      </div>
+      ${ls.length?`<ul class="lcs">${ls.map(l=>listingCard(c,l)).join('')}</ul>`:`<p class="ci" style="padding:4px 0">Nenhum anúncio ${cur} seu neste catálogo.</p>`}
+    </section>`;
+  }).join('');
+}
+
+function parsePrice(t){
+  let v=String(t).replace(/R\$|\s/g,''); if(!v) return {err:'Informe o preço do concorrente.'};
+  if(v.includes(',')) v=v.replace(/\./g,'').replace(',','.');
+  if(!/^\d+(\.\d{1,2})?$/.test(v)) return {err:/\.\d{3,}$/.test(v)?'Use no máximo 2 casas decimais.':'Informe um preço válido.'};
+  const n=Number(v); return n>0?{n}:{err:'Informe um preço maior que zero.'};
+}
+function keepInput(id){ const el=$('sim-'+id); const val=el?el.value:''; renderRight(); const n=$('sim-'+id); if(n) n.value=val; }
+function simUse(e,id){
+  e.preventDefault(); const r=parsePrice($('sim-'+id).value);
+  if(r.err){ S.simErr[id]=r.err; keepInput(id); return; }
+  S.simErr[id]=null; S.sim[id]={price:r.n,type:S.simType[id]||(S.sim[id]?S.sim[id].type:'Premium')}; S.simEdit[id]=false; S.simType[id]=null;
+  renderRight(); toast('Concorrente informado.');
+}
+function simDelete(id){
+  if(!confirm('Apagar o concorrente informado? O preço para ganhar do concorrente volta a depender da lista de ofertas.')) return;
+  S.sim[id]=null; S.simEdit[id]=false; renderRight(); toast('Concorrente apagado.');
+}
+function render(){ renderTop(); renderList(); renderRight(); }
+function toggle(id){ S.open=S.open===id?null:id; S.pick=null; render(); }
+function pick(id){ S.pick=id; renderList(); renderRight(); const el=$('sec-'+id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+function setTab(c,t){ S.tabs[c]=t; renderRight(); }
+function setFilter(s){
+  S.filter=S.filter===s?null:s; S.pick=null;
+  if(S.filter){ const p=PRODUCTS.find(x=>x.catalogs.some(c=>c.status===S.filter)); S.open=p?p.id:null; }
+  render();
+}
+$('q').addEventListener('input',e=>{ S.q=e.target.value; renderList(); });
+$('dark').addEventListener('click',()=>{ const d=document.documentElement.classList.toggle('dark'); $('dark').textContent=d?'Tema claro':'Tema escuro'; });
+if(new URLSearchParams(location.search).get('tema')==='escuro'){ document.documentElement.classList.add('dark'); $('dark').textContent='Tema claro'; }
+render();
+</script>
+</body>
+</html>
